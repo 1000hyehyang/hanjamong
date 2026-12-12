@@ -6,7 +6,6 @@ export type IconName =
   | "pencil"
   | "star"
   | "star-filled"
-  | "clipboard"
   | "search"
   | "check-circle"
   | "x-circle"
@@ -86,12 +85,6 @@ export function Icon({ name, size = 24, className = "", ...props }: IconProps) {
           fill="currentColor"
           stroke="none"
         />
-      )}
-      {name === "clipboard" && (
-        <>
-          <path d="M9 5h6a2 2 0 0 1 2 2v13H7V7a2 2 0 0 1 2-2Z" {...pathProps} />
-          <path d="M9 3.5h6V7H9Z" {...pathProps} />
-        </>
       )}
       {name === "search" && (
         <>

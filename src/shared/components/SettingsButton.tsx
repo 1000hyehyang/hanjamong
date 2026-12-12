@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { Link } from "react-router-dom";
 import { FEEDBACK_FORM_URL } from "../config/app-links";
 import { Icon } from "./icons/Icon";
 import { playSound } from "../sounds/play-sound";
@@ -35,6 +36,7 @@ export function SettingsButton() {
   };
 
   const volumePercent = Math.round(settings.volume * 100);
+  const menuStyle = "flex items-center gap-2 text-sm font-semibold text-text-secondary transition-colors hover:text-green";
 
   return (
     <div ref={panelRef} className="relative flex h-10 w-10 items-center justify-center">
@@ -49,7 +51,7 @@ export function SettingsButton() {
       </button>
 
       {open ? (
-        <div className="absolute right-0 top-[calc(100%+0.5rem)] z-50 w-56 rounded-2xl border-2 border-border bg-surface p-4 shadow-lg">
+        <div className="absolute right-0 top-[calc(100%+0.5rem)] z-50 max-h-[calc(100dvh-5rem-env(safe-area-inset-top))] w-56 overflow-y-auto rounded-2xl border-2 border-border bg-surface p-4 shadow-lg">
           <div className="mb-4">
             <div className="mb-2 flex items-center justify-between text-xs font-bold text-text-secondary">
               <span>효과음</span>
@@ -57,6 +59,7 @@ export function SettingsButton() {
             </div>
             <input
               type="range"
+              aria-label="효과음"
               min={0}
               max={100}
               value={volumePercent}
@@ -84,11 +87,15 @@ export function SettingsButton() {
               href={FEEDBACK_FORM_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2 text-sm font-semibold text-text-secondary transition-colors hover:text-green"
+              className={menuStyle}
             >
               <Icon name="megaphone" size={18} />
               오류 신고 · 건의하기
             </a>
+            <Link className={menuStyle} to="/privacy.html" onClick={() => setOpen(false)}>
+              <Icon name="file-text" size={18} />
+              개인정보 처리방침
+            </Link>
             <p className="text-center text-[11px] font-semibold text-text-secondary">
               made by 1000hyehyang
             </p>

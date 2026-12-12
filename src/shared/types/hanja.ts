@@ -8,6 +8,7 @@ export interface HanjaEntry {
   grade: number;
   character: string;
   normalizedCharacter: string;
+  variants?: string[];
   meanings: HanjaMeaning[];
   strokeCount?: number;
   radical?: string;

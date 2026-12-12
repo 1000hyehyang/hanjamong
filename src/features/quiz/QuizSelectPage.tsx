@@ -4,7 +4,7 @@ import {
   getQuestionGradeBadgeLabel,
   getQuestionsByGrade,
   getQuestionGradeLabel,
-} from "../../data";
+} from "../../data/quiz";
 import { EmptyState } from "../../shared/components/EmptyState";
 import { Screen, ScreenTitle } from "../../shared/components/Screen";
 import { choiceCardBase, choiceCardHover, choiceCardStates, gradeBadgeClassName } from "../../shared/styles/ui";

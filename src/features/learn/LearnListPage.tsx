@@ -14,7 +14,7 @@ import {
   pressableSurfaceCard,
 } from "../../shared/styles/interactive";
 import { useAppStorage } from "../../shared/storage/use-app-storage";
-import { matchesHanjaSearch } from "../../shared/utils/matches-hanja-search";
+import { createHanjaMatcher } from "../../shared/utils/matches-hanja-search";
 
 import {
   buildBookmarkReviewPath,
@@ -72,15 +72,10 @@ export function LearnListPage() {
     navigate(buildLearnPath(grade, bookmarkOnly, entryIndex));
   };
 
-  const filteredEntries = useMemo(
-    () =>
-      entries
-        .map((entry, entryIndex) => ({ entry, entryIndex }))
-        .filter(({ entry }) =>
-          matchesHanjaSearch(searchQuery, entry.character, entry.meanings),
-        ),
-    [entries, searchQuery],
-  );
+  const filteredEntries = useMemo(() => {
+    const matches = createHanjaMatcher(searchQuery);
+    return entries.flatMap((entry, entryIndex) => matches(entry) ? [{ entry, entryIndex }] : []);
+  }, [entries, searchQuery]);
 
   const hasSearchQuery = searchQuery.trim().length > 0;
   const listDescription = hasSearchQuery

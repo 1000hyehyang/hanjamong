@@ -9,8 +9,49 @@ lerna-debug.log*
 
 node_modules
 dist
+dist-native
+dev-dist/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+.gradle/
 dist-ssr
 *.local
+
+# Local environment, package registry auth and service credentials
+.env
+.env.*
+!.env.example
+.envrc
+.npmrc
+.netrc
+*.local.properties
+local.properties
+key.properties
+keystore.properties
+signing.properties
+secrets.properties
+credentials.json
+*service-account*.json
+*serviceAccount*.json
+*firebase-adminsdk*.json
+google-services.json
+GoogleService-Info.plist
+
+# Signing keys, certificates and profiles
+*.jks
+*.keystore
+*.p8
+*.p12
+*.pfx
+*.key
+*.pem
+*.certSigningRequest
+*.mobileprovision
+*.provisionprofile
+id_rsa
+id_ed25519
 
 # Editor directories and files
 .vscode/*

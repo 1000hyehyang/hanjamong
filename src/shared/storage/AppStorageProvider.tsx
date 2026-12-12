@@ -1,6 +1,7 @@
 import {
   useCallback,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -23,13 +24,18 @@ import type { AppStorage } from "../types/storage";
 
 export function AppStorageProvider({ children }: { children: ReactNode }) {
   const [storage, setStorage] = useState<AppStorage>(() => loadAppStorage());
+  const current = useRef(storage);
+  const warned = useRef(false);
 
   const commit = useCallback((updater: (prev: AppStorage) => AppStorage) => {
-    setStorage((prev) => {
-      const next = updater(prev);
-      saveAppStorage(next);
-      return next;
-    });
+    const next = updater(current.current);
+    if (next === current.current) return;
+    current.current = next;
+    setStorage(next);
+    if (!saveAppStorage(next) && !warned.current) {
+      warned.current = true;
+      window.alert("학습 기록을 저장하지 못했어요. 기기의 저장 공간을 확인해 주세요.");
+    }
   }, []);
 
   const toggleBookmark = useCallback(

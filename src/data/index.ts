@@ -1,6 +1,6 @@
+import { normalizeHanjaCharacter } from "../shared/utils/normalize-hanja";
 import type { ConfusingHanjaGroup, HomophoneItem, SynonymItem } from "../shared/types/concepts";
 import type { HanjaEntry, GradeInfo } from "../shared/types/hanja";
-import type { QuizQuestion } from "../shared/types/quiz";
 import confusingHanjaGroupsData from "./concepts/confusing-hanja.json";
 import homophoneItemsData from "./concepts/homophones.json";
 import antonymItemsData from "./concepts/antonyms.json";
@@ -14,13 +14,6 @@ import hanja5 from "./hanja/hanja-5.json";
 import hanja4 from "./hanja/hanja-4.json";
 import hanja3 from "./hanja/hanja-3.json";
 import conceptHanjaData from "./hanja/concept-hanja.json";
-import questions3 from "./questions/questions-3.json";
-import questions4 from "./questions/questions-4.json";
-import questions5 from "./questions/questions-5.json";
-import questions6 from "./questions/questions-6.json";
-import questions7 from "./questions/questions-7.json";
-import questions8 from "./questions/questions-8.json";
-import questions9 from "./questions/questions-9.json";
 
 export const grades = gradesData as GradeInfo[];
 export const confusingHanjaGroups = confusingHanjaGroupsData as ConfusingHanjaGroup[];
@@ -39,119 +32,34 @@ const hanjaByGrade: Record<number, HanjaEntry[]> = {
   3: hanja3 as HanjaEntry[],
 };
 
-const questionsByGrade: Record<number, QuizQuestion[]> = {
-  3: questions3 as QuizQuestion[],
-  4: questions4 as QuizQuestion[],
-  5: questions5 as QuizQuestion[],
-  6: questions6 as QuizQuestion[],
-  7: questions7 as QuizQuestion[],
-  8: questions8 as QuizQuestion[],
-  9: questions9 as QuizQuestion[],
-};
-
-const questionGradeSets: Record<number, { grades: number[]; label: string; badge: string }> = {
-  7: { grades: [7, 8, 9], label: "7~9급", badge: "7~9" },
-  6: { grades: [6], label: "6급", badge: "6" },
-  5: { grades: [5], label: "5급", badge: "5" },
-  3: { grades: [3, 4], label: "3~4급", badge: "3~4" },
-};
-
-const questionTypeOrder: QuizQuestion["type"][] = [
-  "hanja_reading",
-  "hanja_structure",
-  "meaning_to_hanja",
-  "vocabulary",
-  "idiom",
-  "reading_comp",
-];
-
-export const allQuestions = Object.values(questionsByGrade).flat();
-
 export function getHanjaByGrade(grade: number): HanjaEntry[] {
   return hanjaByGrade[grade] ?? [];
 }
 
+const allHanja = grades.flatMap(({ grade }) => getHanjaByGrade(grade));
+const byId = new Map([...allHanja, ...conceptHanja].map((entry) => [entry.id, entry]));
+
 export function getAllHanja(): HanjaEntry[] {
-  return grades.flatMap((gradeInfo) => hanjaByGrade[gradeInfo.grade] ?? []);
+  return allHanja;
 }
 
 export function getHanjaById(id: string): HanjaEntry | undefined {
-  return getAllHanja().find((entry) => entry.id === id);
+  return byId.get(id);
 }
 
 const hanjaByCharacter = new Map<string, HanjaEntry>();
 
-for (const entry of [...conceptHanja, ...getAllHanja()]) {
-  if (!hanjaByCharacter.has(entry.character)) {
-    hanjaByCharacter.set(entry.character, entry);
-  }
-  if (!hanjaByCharacter.has(entry.normalizedCharacter)) {
-    hanjaByCharacter.set(entry.normalizedCharacter, entry);
-  }
-  const normalized = entry.character.normalize("NFKC");
-  if (!hanjaByCharacter.has(normalized)) {
-    hanjaByCharacter.set(normalized, entry);
+for (const entry of [...allHanja, ...conceptHanja]) {
+  hanjaByCharacter.set(entry.normalizedCharacter, entry);
+  for (const variant of entry.variants ?? []) {
+    hanjaByCharacter.set(normalizeHanjaCharacter(variant), entry);
   }
 }
 
 export function getHanjaByCharacter(character: string): HanjaEntry | undefined {
-  return hanjaByCharacter.get(character) ?? hanjaByCharacter.get(character.normalize("NFKC"));
-}
-
-export function getQuestionsByGrade(grade: number): QuizQuestion[] {
-  const set =
-    questionGradeSets[grade] ??
-    Object.values(questionGradeSets).find((item) => item.grades.includes(grade));
-
-  if (set) {
-    return set.grades.flatMap((itemGrade) => questionsByGrade[itemGrade] ?? []);
-  }
-
-  return questionsByGrade[grade] ?? [];
-}
-
-export function getAvailableQuestionGrades(): number[] {
-  return Object.keys(questionGradeSets)
-    .map(Number)
-    .filter((grade) => getQuestionsByGrade(grade).length > 0)
-    .sort((a, b) => b - a);
-}
-
-export function getQuestionsByType(
-  type: QuizQuestion["type"],
-  grade?: number,
-): QuizQuestion[] {
-  const pool = grade !== undefined ? getQuestionsByGrade(grade) : allQuestions;
-  return pool.filter((question) => question.type === type);
-}
-
-export function getQuestionsByIds(ids: string[]): QuizQuestion[] {
-  const idSet = new Set(ids);
-  return allQuestions.filter((question) => idSet.has(question.id));
-}
-
-export function getAvailableQuestionTypes(grade?: number): QuizQuestion["type"][] {
-  const pool = grade !== undefined ? getQuestionsByGrade(grade) : allQuestions;
-  const types = new Set(pool.map((question) => question.type));
-  return questionTypeOrder.filter((type) => types.has(type));
+  return hanjaByCharacter.get(normalizeHanjaCharacter(character));
 }
 
 export function getGradeInfo(grade: number): GradeInfo | undefined {
   return grades.find((info) => info.grade === grade);
-}
-
-export function getQuestionGradeLabel(grade: number): string {
-  const set =
-    questionGradeSets[grade] ??
-    Object.values(questionGradeSets).find((item) => item.grades.includes(grade));
-
-  return set?.label ?? getGradeInfo(grade)?.label ?? `${grade}급`;
-}
-
-export function getQuestionGradeBadgeLabel(grade: number): string {
-  const set =
-    questionGradeSets[grade] ??
-    Object.values(questionGradeSets).find((item) => item.grades.includes(grade));
-
-  return set?.badge ?? String(grade);
 }

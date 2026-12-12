@@ -64,6 +64,7 @@
     "grade": 5,
     "character": "強",
     "normalizedCharacter": "強",
+    "variants": ["强"],
     "strokeCount": 11,
     "radical": "弓",
     "formation": "형성",
@@ -2228,7 +2229,7 @@
     "normalizedCharacter": "好",
     "strokeCount": 6,
     "radical": "女",
-    "formation": "형성",
+    "formation": "회의",
     "meanings": [
       {
         "meaning": "좋을",

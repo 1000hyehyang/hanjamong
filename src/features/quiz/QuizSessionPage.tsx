@@ -1,10 +1,10 @@
 import { useMemo, useState } from "react";
-import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { Link, Navigate, useLocation, useMatch, useNavigate, useParams } from "react-router-dom";
 import {
   getQuestionGradeLabel,
   getQuestionsByIds,
   getQuestionsByType,
-} from "../../data";
+} from "../../data/quiz";
 import { BottomFeedback } from "../../shared/components/BottomFeedback";
 import { Button } from "../../shared/components/Button";
 import { ChoiceCard, type ChoiceCardState } from "../../shared/components/ChoiceCard";
@@ -14,8 +14,8 @@ import { QuestionPrompt } from "../../shared/components/QuestionPrompt";
 import { Screen } from "../../shared/components/Screen";
 import { useAppStorage } from "../../shared/storage/use-app-storage";
 import {
+  isQuestionType,
   QUESTION_TYPE_LABELS,
-  type QuestionType,
 } from "../../shared/types/quiz";
 import { shuffleQuestionChoices } from "../../shared/utils/shuffle-question-choices";
 import { shuffle } from "../../shared/utils/shuffle";
@@ -24,17 +24,6 @@ import { playSound } from "../../shared/sounds/play-sound";
 
 interface QuizLocationState {
   questionIds?: string[];
-}
-
-function isQuestionType(value: string | undefined): value is QuestionType {
-  return (
-    value === "hanja_reading" ||
-    value === "hanja_structure" ||
-    value === "meaning_to_hanja" ||
-    value === "vocabulary" ||
-    value === "idiom" ||
-    value === "reading_comp"
-  );
 }
 
 function getChoiceState(
@@ -61,16 +50,16 @@ export function QuizSessionPage() {
     setIndex?: string;
   }>();
   const location = useLocation();
+  const isReview = useMatch("/quiz/review") !== null;
   const navigate = useNavigate();
   const { markQuestionWrong, removeWrong } = useAppStorage();
   const locationState = location.state as QuizLocationState | null;
-  const isReview = gradeParam === "review";
   const grade = isReview ? undefined : Number(gradeParam);
-  const questionIds = locationState?.questionIds;
+  const questionIds = isReview ? locationState?.questionIds : undefined;
   const setIndex = setIndexParam ? Number(setIndexParam) : undefined;
 
   const questions = useMemo(() => {
-    if (questionIds && questionIds.length > 0) {
+    if (Array.isArray(questionIds) && questionIds.length > 0) {
       return shuffle(getQuestionsByIds(questionIds));
     }
     if (!isQuestionType(type) || grade === undefined || Number.isNaN(grade)) {
@@ -114,11 +103,9 @@ export function QuizSessionPage() {
   const isCorrect =
     isAnswered && selectedIndex === shuffledChoices?.answerIndex;
 
-  if (
-    !isReview &&
-    !questionIds?.length &&
-    (!isQuestionType(type) || grade === undefined || Number.isNaN(grade))
-  ) {
+  if (isReview && !questions.length) return <Navigate to="/wrong" replace />;
+
+  if (!isReview && (!isQuestionType(type) || grade === undefined || Number.isNaN(grade))) {
     return (
       <Screen>
         <EmptyState
@@ -138,11 +125,7 @@ export function QuizSessionPage() {
       <Screen>
         <EmptyState
           title="풀 문제가 없어요"
-          description={
-            grade !== undefined && !Number.isNaN(grade)
-              ? `questions-${grade}.json에 해당 유형 문제를 추가해 주세요.`
-              : "문제 데이터를 확인해 주세요."
-          }
+          description="다른 문제집을 선택해 주세요."
           action={
             <Link to={grade !== undefined && !Number.isNaN(grade) ? `/quiz/${grade}` : "/quiz"}>
               <Button variant="secondary" fullWidth>
@@ -155,15 +138,14 @@ export function QuizSessionPage() {
     );
   }
 
-  const backPath =
-    isReview || grade === undefined || Number.isNaN(grade)
-      ? "/quiz"
-      : setIndex !== undefined && isQuestionType(type)
-        ? `/quiz/${grade}/${type}/sets`
-        : `/quiz/${grade}`;
+  const backPath = isReview
+    ? "/wrong"
+    : setIndex !== undefined
+      ? `/quiz/${grade}/${type}/sets`
+      : `/quiz/${grade}`;
 
   const backLabel = isReview
-    ? "급수 선택으로"
+    ? "오답 노트로"
     : setIndex !== undefined
       ? "문제집 선택으로"
       : "유형 선택으로";
@@ -236,27 +218,13 @@ export function QuizSessionPage() {
     }
 
     playSound("click");
+    window.scrollTo(0, 0);
     setCurrentIndex((prev) => prev + 1);
     setSelectedIndex(null);
   };
 
   const handleQuit = () => {
-    if (isReview) {
-      navigate("/wrong");
-      return;
-    }
-
-    if (grade !== undefined && !Number.isNaN(grade) && isQuestionType(type)) {
-      if (setIndex !== undefined) {
-        navigate(`/quiz/${grade}/${type}/sets`);
-        return;
-      }
-
-      navigate(`/quiz/${grade}`);
-      return;
-    }
-
-    navigate("/quiz");
+    navigate(backPath);
   };
 
   const sessionTitle = isReview
@@ -268,7 +236,7 @@ export function QuizSessionPage() {
   const completedCount = isAnswered ? currentIndex + 1 : currentIndex;
 
   return (
-    <Screen noPadding className={isAnswered ? "pb-64" : "pb-24"}>
+    <Screen noPadding className={isAnswered ? "" : "pb-24"}>
       <div className="px-4 pt-4">
         <p className="mb-4 text-center text-sm font-extrabold text-text-secondary">
           {sessionTitle} · {currentIndex + 1}/{questions.length}

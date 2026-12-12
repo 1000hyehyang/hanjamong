@@ -1,26 +1,17 @@
-import type { HanjaMeaning } from "../types/hanja";
+import { getHanjaByCharacter } from "../../data";
+import type { HanjaEntry } from "../types/hanja";
+import { normalizeHanjaCharacter } from "./normalize-hanja";
 
-export function matchesHanjaSearch(
-  query: string,
-  character: string,
-  meanings: HanjaMeaning[] | undefined,
-): boolean {
-  const normalized = query.trim().toLowerCase();
-  if (!normalized) {
-    return true;
-  }
+export function createHanjaMatcher(query: string) {
+  const text = normalizeHanjaCharacter(query).toLowerCase();
+  const character = getHanjaByCharacter(text)?.normalizedCharacter ?? text;
 
-  if (character.includes(normalized)) {
-    return true;
-  }
-
-  if (!meanings) {
-    return false;
-  }
-
-  return meanings.some(
-    (meaning) =>
-      meaning.meaning.toLowerCase().includes(normalized) ||
-      meaning.reading.toLowerCase().includes(normalized),
-  );
+  return (entry: HanjaEntry | undefined, fallback = ""): boolean => {
+    if (!text) return true;
+    if (!entry) return normalizeHanjaCharacter(fallback) === character;
+    return entry.normalizedCharacter === character || entry.meanings.some(
+      ({ meaning, reading }) =>
+        meaning.toLowerCase().includes(text) || reading.toLowerCase().includes(text),
+    );
+  };
 }

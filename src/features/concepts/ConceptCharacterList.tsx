@@ -7,7 +7,7 @@ import { HanjaMeaningLines } from "../../shared/components/HanjaMeaningLines";
 import { Screen } from "../../shared/components/Screen";
 import { StarButton } from "../../shared/components/StarButton";
 import { useAppStorage } from "../../shared/storage/use-app-storage";
-import { matchesHanjaSearch } from "../../shared/utils/matches-hanja-search";
+import { createHanjaMatcher } from "../../shared/utils/matches-hanja-search";
 import { LearnQuitFooter } from "../learn/LearnQuitFooter";
 import {
   pressableChoiceSelected,
@@ -36,13 +36,10 @@ export function ConceptCharacterList({
   const { toggleBookmark, isBookmarked } = useAppStorage();
   const [searchQuery, setSearchQuery] = useState("");
 
-  const filteredEntries = useMemo(
-    () =>
-      entries.filter((entry) =>
-        matchesHanjaSearch(searchQuery, entry.character, entry.entry?.meanings),
-      ),
-    [entries, searchQuery],
-  );
+  const filteredEntries = useMemo(() => {
+    const matches = createHanjaMatcher(searchQuery);
+    return entries.filter(({ entry, character }) => matches(entry, character));
+  }, [entries, searchQuery]);
 
   const hasSearchQuery = searchQuery.trim().length > 0;
   const description = hasSearchQuery

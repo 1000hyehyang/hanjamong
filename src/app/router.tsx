@@ -4,11 +4,6 @@ import { BookmarksPage } from "../features/bookmarks/BookmarksPage";
 import { LearnListPage } from "../features/learn/LearnListPage";
 import { LearnPage } from "../features/learn/LearnPage";
 import { LearnSelectPage } from "../features/learn/LearnSelectPage";
-import { QuizSelectPage } from "../features/quiz/QuizSelectPage";
-import { QuizSetSelectPage } from "../features/quiz/QuizSetSelectPage";
-import { QuizSessionPage } from "../features/quiz/QuizSessionPage";
-import { QuizTypeSelectPage } from "../features/quiz/QuizTypeSelectPage";
-import { WrongNotesPage } from "../features/wrong-notes/WrongNotesPage";
 import { ConceptsSelectPage } from "../features/concepts/ConceptsSelectPage";
 import { AntonymsListPage } from "../features/concepts/AntonymsListPage";
 import { AntonymsPage } from "../features/concepts/AntonymsPage";
@@ -21,22 +16,42 @@ import { HomophonesPage } from "../features/concepts/HomophonesPage";
 import { SynonymsListPage } from "../features/concepts/SynonymsListPage";
 import { SynonymsPage } from "../features/concepts/SynonymsPage";
 
+const loadQuizSession = async () => ({
+  Component: (await import("../features/quiz/QuizSessionPage")).QuizSessionPage,
+});
+
 export const router = createBrowserRouter([
   {
     element: <AppLayout />,
     children: [
       { path: "/", element: <LearnSelectPage /> },
+      {
+        path: "/privacy.html",
+        lazy: async () => ({ Component: (await import("../features/privacy/PrivacyPage")).PrivacyPage }),
+      },
       { path: "/learn", element: <Navigate to="/" replace /> },
       { path: "/learn/:grade/list", element: <LearnListPage /> },
       { path: "/learn/:grade", element: <LearnPage /> },
-      { path: "/quiz", element: <QuizSelectPage /> },
-      { path: "/quiz/review", element: <QuizSessionPage /> },
-      { path: "/quiz/:grade", element: <QuizTypeSelectPage /> },
-      { path: "/quiz/:grade/:type/sets", element: <QuizSetSelectPage /> },
-      { path: "/quiz/:grade/:type/set/:setIndex", element: <QuizSessionPage /> },
-      { path: "/quiz/:grade/:type", element: <QuizSessionPage /> },
+      {
+        path: "/quiz",
+        lazy: async () => ({ Component: (await import("../features/quiz/QuizSelectPage")).QuizSelectPage }),
+      },
+      { path: "/quiz/review", lazy: loadQuizSession },
+      {
+        path: "/quiz/:grade",
+        lazy: async () => ({ Component: (await import("../features/quiz/QuizTypeSelectPage")).QuizTypeSelectPage }),
+      },
+      {
+        path: "/quiz/:grade/:type/sets",
+        lazy: async () => ({ Component: (await import("../features/quiz/QuizSetSelectPage")).QuizSetSelectPage }),
+      },
+      { path: "/quiz/:grade/:type/set/:setIndex", lazy: loadQuizSession },
+      { path: "/quiz/:grade/:type", lazy: loadQuizSession },
       { path: "/bookmarks", element: <BookmarksPage /> },
-      { path: "/wrong", element: <WrongNotesPage /> },
+      {
+        path: "/wrong",
+        lazy: async () => ({ Component: (await import("../features/wrong-notes/WrongNotesPage")).WrongNotesPage }),
+      },
       { path: "/concepts", element: <ConceptsSelectPage /> },
       { path: "/concepts/stroke-order", element: <StrokeOrderPage /> },
       { path: "/concepts/formation", element: <FormationPage /> },

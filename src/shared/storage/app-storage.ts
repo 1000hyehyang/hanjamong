@@ -4,10 +4,6 @@ import {
   type AppStorage,
 } from "../types/storage";
 
-const STORAGE_RESET_MARKER_KEY =
-  "hanja-app:storage-reset:2026-07-05-full-reset";
-const STORAGE_KEY_PREFIXES_TO_RESET = ["hanja-app:", "hanjamong:"];
-
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -16,7 +12,7 @@ function isStringArray(value: unknown): value is string[] {
   return Array.isArray(value) && value.every((item) => typeof item === "string");
 }
 
-function parseStorage(raw: string): AppStorage {
+export function parseStorage(raw: string): AppStorage {
   const parsed: unknown = JSON.parse(raw);
 
   if (!isRecord(parsed) || parsed.version !== 1) {
@@ -48,48 +44,14 @@ function parseStorage(raw: string): AppStorage {
     },
     conceptProgress: normalizedConceptProgress,
     learnProgress: normalizedLearnProgress,
-    wrongQuestions: isStringArray(parsed.wrongQuestions)
-      ? parsed.wrongQuestions
-      : [],
+    wrongQuestions: isStringArray(parsed.wrongQuestions) ? [...new Set(parsed.wrongQuestions)] : [],
   };
-}
-
-function resetAppStorageOnce(): void {
-  if (typeof window === "undefined") {
-    return;
-  }
-
-  try {
-    if (window.localStorage.getItem(STORAGE_RESET_MARKER_KEY) === "1") {
-      return;
-    }
-
-    const keysToReset = [];
-    for (let index = 0; index < window.localStorage.length; index += 1) {
-      const key = window.localStorage.key(index);
-      if (
-        key &&
-        STORAGE_KEY_PREFIXES_TO_RESET.some((prefix) => key.startsWith(prefix))
-      ) {
-        keysToReset.push(key);
-      }
-    }
-
-    for (const key of keysToReset) {
-      window.localStorage.removeItem(key);
-    }
-    window.localStorage.setItem(STORAGE_RESET_MARKER_KEY, "1");
-  } catch {
-    // Ignore blocked storage access in private or restricted browser modes.
-  }
 }
 
 export function loadAppStorage(): AppStorage {
   if (typeof window === "undefined") {
     return { ...DEFAULT_STORAGE };
   }
-
-  resetAppStorageOnce();
 
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
@@ -102,15 +64,17 @@ export function loadAppStorage(): AppStorage {
   }
 }
 
-export function saveAppStorage(storage: AppStorage): void {
-  if (typeof window === "undefined") {
-    return;
-  }
+export function saveAppStorage(storage: AppStorage): boolean {
+  if (typeof window === "undefined") return false;
 
   try {
+    // Do not overwrite a newer version or corrupt record with default state.
+    const previous = window.localStorage.getItem(STORAGE_KEY);
+    if (previous !== null && JSON.parse(previous)?.version !== storage.version) return false;
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(storage));
+    return true;
   } catch {
-    // Ignore quota or privacy mode errors.
+    return false;
   }
 }
 
@@ -226,9 +190,4 @@ export function clearAllHanjaBookmarks(storage: AppStorage): AppStorage {
       hanja: [],
     },
   };
-}
-
-export function clearAllStorage(): AppStorage {
-  saveAppStorage({ ...DEFAULT_STORAGE });
-  return { ...DEFAULT_STORAGE };
 }

@@ -2,15 +2,34 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
+import { checkPublicAssets } from "./scripts/check-public-assets.ts";
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   build: {
-    chunkSizeWarningLimit: 1200,
+    outDir: mode === "native" ? "dist-native" : "dist",
+    rolldownOptions: {
+      input: ["index.html", "privacy.html"],
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: "hanja", test: /src\/data\/hanja\/.*\.json$/ },
+            { name: "concepts", test: /src\/data\/concepts\/.*\.json$/ },
+          ],
+        },
+      },
+    },
   },
   plugins: [
+    {
+      name: "check-public-assets",
+      configResolved({ publicDir }) {
+        checkPublicAssets(publicDir);
+      },
+    },
     react(),
     tailwindcss(),
     VitePWA({
+      disable: mode === "native",
       registerType: "autoUpdate",
       includeAssets: [
         "favicon.ico",
@@ -28,7 +47,7 @@ export default defineConfig({
       manifest: {
         name: "한자몽",
         short_name: "한자몽",
-        description: "한자능력검定 급수별 학습과 기출 문제 연습",
+        description: "한자 3~9급 카드 학습과 기출·유형별 연습",
         lang: "ko",
         start_url: "/",
         scope: "/",
@@ -57,42 +76,10 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2,mp3,webmanifest}"],
+        globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2,mp3,webmanifest,txt}"],
         navigateFallback: "/index.html",
-        runtimeCaching: [
-          {
-            urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
-            handler: "CacheFirst",
-            options: {
-              cacheName: "google-fonts-cache",
-              expiration: {
-                maxEntries: 10,
-                maxAgeSeconds: 60 * 60 * 24 * 365,
-              },
-              cacheableResponse: {
-                statuses: [0, 200],
-              },
-            },
-          },
-          {
-            urlPattern: /^https:\/\/fonts\.gstatic\.com\/.*/i,
-            handler: "CacheFirst",
-            options: {
-              cacheName: "gstatic-fonts-cache",
-              expiration: {
-                maxEntries: 10,
-                maxAgeSeconds: 60 * 60 * 24 * 365,
-              },
-              cacheableResponse: {
-                statuses: [0, 200],
-              },
-            },
-          },
-        ],
-      },
-      devOptions: {
-        enabled: true,
+        navigateFallbackDenylist: [/^\/privacy\.html(?:\?|$)/],
       },
     }),
   ],
-});
+}));

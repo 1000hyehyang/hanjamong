@@ -3,7 +3,7 @@ import {
   getAvailableQuestionTypes,
   getQuestionsByGrade,
   getQuestionsByType,
-} from "../../data";
+} from "../../data/quiz";
 import { ChoiceCard } from "../../shared/components/ChoiceCard";
 import { EmptyState } from "../../shared/components/EmptyState";
 import { Icon } from "../../shared/components/icons/Icon";

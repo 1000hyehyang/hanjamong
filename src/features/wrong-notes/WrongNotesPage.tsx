@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { getQuestionsByIds } from "../../data";
+import { getQuestionsByIds } from "../../data/quiz";
 import { Badge } from "../../shared/components/Badge";
 import { Button } from "../../shared/components/Button";
 import { EmptyState } from "../../shared/components/EmptyState";
@@ -10,16 +10,9 @@ import { choiceCardBase, choiceCardStates } from "../../shared/styles/ui";
 import { useAppStorage } from "../../shared/storage/use-app-storage";
 import {
   QUESTION_TYPE_LABELS,
+  QUESTION_TYPE_ORDER,
   type QuestionType,
 } from "../../shared/types/quiz";
-
-const QUESTION_TYPE_ORDER: QuestionType[] = [
-  "hanja_reading",
-  "meaning_to_hanja",
-  "vocabulary",
-  "idiom",
-  "reading_comp",
-];
 
 export function WrongNotesPage() {
   const navigate = useNavigate();

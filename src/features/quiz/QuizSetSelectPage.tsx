@@ -1,27 +1,16 @@
 import { useNavigate, useParams } from "react-router-dom";
-import { getQuestionsByType } from "../../data";
+import { getQuestionsByType } from "../../data/quiz";
 import { ChoiceCard } from "../../shared/components/ChoiceCard";
 import { EmptyState } from "../../shared/components/EmptyState";
 import { Icon } from "../../shared/components/icons/Icon";
 import { quizTypeIcons } from "../../shared/components/icons/quiz-type-icons";
 import { Screen, ScreenTitle } from "../../shared/components/Screen";
 import { SoundLink } from "../../shared/components/SoundLink";
-import { type QuestionType } from "../../shared/types/quiz";
+import { isQuestionType } from "../../shared/types/quiz";
 import {
   shouldUseQuestionSets,
   splitQuestionSets,
 } from "../../shared/utils/split-question-sets";
-
-function isQuestionType(value: string | undefined): value is QuestionType {
-  return (
-    value === "hanja_reading" ||
-    value === "hanja_structure" ||
-    value === "meaning_to_hanja" ||
-    value === "vocabulary" ||
-    value === "idiom" ||
-    value === "reading_comp"
-  );
-}
 
 export function QuizSetSelectPage() {
   const navigate = useNavigate();

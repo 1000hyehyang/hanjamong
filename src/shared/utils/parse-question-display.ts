@@ -216,7 +216,7 @@ function consumeLeadingQuestionTarget(text: string): {
     parts: suffix
       ? [{ type: stemHighlightType(stem), text: stem }, suffix]
       : [{ type: stemHighlightType(stem), text: stem }],
-    consumed: match[0].length,
+    consumed: stem.length + suffix.length,
   };
 }
 

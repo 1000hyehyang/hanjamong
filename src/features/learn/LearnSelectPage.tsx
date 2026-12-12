@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { getAllHanja, getHanjaByGrade, grades } from "../../data";
+import { getHanjaByGrade, grades } from "../../data";
 import { HanjaListSearchField } from "../../shared/components/HanjaListSearchField";
 import { HanjaMeaningLines } from "../../shared/components/HanjaMeaningLines";
 import { Screen, ScreenTitle } from "../../shared/components/Screen";
@@ -12,51 +12,28 @@ import {
   choiceCardStates,
   gradeBadgeClassName,
 } from "../../shared/styles/ui";
-import { matchesHanjaSearch } from "../../shared/utils/matches-hanja-search";
+import { createHanjaMatcher } from "../../shared/utils/matches-hanja-search";
 import { buildLearnPath } from "./learn-paths";
 
 function getClampedLearnIndex(index: number, entryCount: number): number {
   return Math.min(Math.max(0, entryCount - 1), Math.max(0, index));
 }
 
+const learnGrades = grades.map((gradeInfo) => ({
+  ...gradeInfo,
+  entries: getHanjaByGrade(gradeInfo.grade),
+}));
+
 export function LearnSelectPage() {
   const { storage } = useAppStorage();
   const [searchQuery, setSearchQuery] = useState("");
-  const learnGrades = useMemo(
-    () =>
-      grades.map((gradeInfo) => ({
-        ...gradeInfo,
-        entries: getHanjaByGrade(gradeInfo.grade),
-      })),
-    [],
-  );
-  const gradeIndexByHanjaId = useMemo(() => {
-    const indexById = new Map<string, number>();
-
-    for (const { entries } of learnGrades) {
-      entries.forEach((entry, entryIndex) => {
-        indexById.set(entry.id, entryIndex);
-      });
-    }
-
-    return indexById;
-  }, [learnGrades]);
-  const allEntries = useMemo(
-    () =>
-      getAllHanja().map((entry) => ({
-        entry,
-        gradeIndex: gradeIndexByHanjaId.get(entry.id) ?? 0,
-      })),
-    [gradeIndexByHanjaId],
-  );
-
-  const filteredEntries = useMemo(
-    () =>
-      allEntries.filter(({ entry }) =>
-        matchesHanjaSearch(searchQuery, entry.character, entry.meanings),
-      ),
-    [allEntries, searchQuery],
-  );
+  const filteredEntries = useMemo(() => {
+    if (!searchQuery.trim()) return [];
+    const matches = createHanjaMatcher(searchQuery);
+    return learnGrades.flatMap(({ entries }) =>
+      entries.flatMap((entry, gradeIndex) => matches(entry) ? [{ entry, gradeIndex }] : []),
+    );
+  }, [searchQuery]);
 
   const hasSearchQuery = searchQuery.trim().length > 0;
 

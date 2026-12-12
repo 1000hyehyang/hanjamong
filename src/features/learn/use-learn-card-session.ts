@@ -4,7 +4,7 @@ function clampRequestedIndex(value: string | null, maxIndex: number): number {
   if (value === null) return 0;
 
   const parsed = Number(value);
-  if (Number.isNaN(parsed)) return 0;
+  if (!Number.isInteger(parsed)) return 0;
 
   return Math.max(0, Math.min(maxIndex, parsed));
 }

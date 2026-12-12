@@ -33,3 +33,9 @@ export const QUESTION_TYPE_LABELS: Record<QuestionType, string> = {
   idiom: "사자성어",
   reading_comp: "독해",
 };
+
+export const QUESTION_TYPE_ORDER = Object.keys(QUESTION_TYPE_LABELS) as QuestionType[];
+
+export function isQuestionType(value: string | undefined): value is QuestionType {
+  return value !== undefined && Object.hasOwn(QUESTION_TYPE_LABELS, value);
+}
